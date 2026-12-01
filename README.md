@@ -1,6 +1,6 @@
 # Mandarijn oefenen
 
-Openbare oefenapp met 6.167 kaarten in tien woordenlijsten. Bijgewerkt op 1 december 2026.
+Openbare oefenapp met 6.208 kaarten in tien woordenlijsten. Bijgewerkt op 1 december 2026.
 
 - App: https://skjagodski.github.io/mandarijn-oefenen/app/
 - Gebruik en installatie: https://skjagodski.github.io/mandarijn-oefenen/
