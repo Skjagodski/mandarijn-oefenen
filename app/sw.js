@@ -1,4 +1,4 @@
-const CACHE='mandarijn-oefenen-public-20261202-bf0b8ebd8c14';
+const CACHE='mandarijn-oefenen-public-20261202-d1bb422b4b21';
 const ASSETS=['./','./index.html','./manifest.webmanifest','../informatie/','../informatie/hsk-woorden.json','../assets/apple-touch-icon.png','../assets/favicon-32.png','../assets/icon-192.png','../assets/icon-512.png'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mandarijn-oefenen-public-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
