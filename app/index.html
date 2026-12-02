@@ -285,8 +285,8 @@ function speak(dutch){
  const voices=s.getVoices();
  const v=dutch
   ?voices.find(x=>/^nl[-_]NL$/i.test(x.lang))||voices.find(x=>/^nl(?:[-_]|$)/i.test(x.lang))
-  :voices.find(x=>/^(zh[-_](CN|Hans)|cmn)/i.test(x.lang))||voices.find(x=>/^zh[-_](TW|SG)/i.test(x.lang));
- const u=new SpeechSynthesisUtterance(dutch?current.nl:current.zh);u.lang=dutch?'nl-NL':'zh-CN';if(v)u.voice=v;u.rate=dutch?.77:Number($('speed').value);
+  :voices.find(x=>/^(zh[-_](CN|TW|SG|Hans|Hant)|cmn)/i.test(x.lang)&&/meijia|美佳/i.test((x.name||'')+' '+(x.voiceURI||'')))||voices.find(x=>/^(zh[-_](CN|Hans)|cmn)/i.test(x.lang))||voices.find(x=>/^zh[-_](TW|SG)/i.test(x.lang));
+ const u=new SpeechSynthesisUtterance(dutch?current.nl:current.zh);u.lang=dutch?'nl-NL':(v?.lang||'zh-CN');if(v)u.voice=v;u.rate=dutch?.77:Number($('speed').value);
  u.onerror=e=>{if(current===card&&activeSpeech===u&&!['canceled','interrupted'].includes(e.error)){messageKey=dutch?'speechErrorNl':'speechErrorZh';renderStatus();}};
  activeSpeech=u;
  if(s.speaking||s.pending)s.cancel();
