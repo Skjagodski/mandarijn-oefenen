@@ -219,15 +219,34 @@ for(const [name,count] of [['Alles door elkaar',cards.length],...menuDecks.map(n
 }
 let queue=[],current,done,total,open=false,misses,messageKey='';
 const tomorrow=(days)=>Date.now()+days*86400000;
+// Reserve roughly 80% for due reviews; fill shortages before reviewing early.
+// A stored step 0 is a previous mistake, whereas no stored record is new.
+function selectRoundCards(pool,stats,limit=10,now=Date.now()){
+ const due=[],fresh=[],future=[];
+ for(const c of pool){
+  const saved=Object.prototype.hasOwnProperty.call(stats,c.key)?stats[c.key]:null;
+  const item={c,step:saved?.step??0,due:saved?.due??0,tie:Math.random()};
+  if(!saved)fresh.push(item);
+  else if(item.step===0||item.due<=now)due.push(item);
+  else future.push(item);
+ }
+ due.sort((a,b)=>+(a.step!==0)-+(b.step!==0)||a.due-b.due||a.tie-b.tie);
+ fresh.sort((a,b)=>a.tie-b.tie);
+ future.sort((a,b)=>a.due-b.due||a.tie-b.tie);
+ const count=Math.min(limit,pool.length),reviewTarget=Math.round(count*.8);
+ const chosen=due.splice(0,reviewTarget);
+ chosen.push(...fresh.splice(0,Math.min(count-chosen.length,count-reviewTarget)));
+ chosen.push(...due.splice(0,count-chosen.length));
+ chosen.push(...fresh.splice(0,count-chosen.length));
+ chosen.push(...future.splice(0,count-chosen.length));
+ return chosen.map(item=>item.c);
+}
 function start(){
  if(window.speechSynthesis)window.speechSynthesis.cancel();
  roundWay=$('way').value;
  const stats=loadProgress(roundWay);
  const pool=cards.filter(c=>$('deck').selectedIndex===0||c.source===$('deck').value);
- const now=Date.now();
- queue=pool.map(c=>({c,rank:stats[c.key]?.due??0,tie:Math.random()}))
- .sort((a,b)=>+(a.rank>now)-+(b.rank>now)||((a.rank>now&&b.rank>now)?a.rank-b.rank:0)||a.tie-b.tie)
- .slice(0,10).map(x=>x.c);
+ queue=selectRoundCards(pool,stats);
  done=0;total=queue.length;misses=0;next();
 }
 function renderExplanation(){
