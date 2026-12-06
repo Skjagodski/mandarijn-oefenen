@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mandarijn oefenen</title><meta name="theme-color" content="#21483c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mandarijn oefenen"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest">
+<html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mandarijn oefenen – gratis Chinees leren met Nederlandse uitleg</title><meta name="description" content="Oefen gratis Mandarijn met Nederlandse uitleg, HSK-woorden, pinyin en luisteroefeningen. Voor beginners en gevorderden, op telefoon, tablet en computer."><link rel="canonical" href="https://kostverlorenvaart.nl/mandarijn/"><meta name="theme-color" content="#21483c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mandarijn oefenen"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <script>
@@ -168,7 +168,7 @@ function renderStatus(){
  updateListenLabel();
 }
 function applyLanguage(){
- document.documentElement.lang=uiLang==='zh'?'zh-Hans':'nl';document.title=t('title');
+ document.documentElement.lang=uiLang==='zh'?'zh-Hans':'nl';document.title=t('title')+(uiLang==='nl'?' – gratis Chinees leren met Nederlandse uitleg':'');
  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
  document.querySelectorAll('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria)));
  document.querySelectorAll('[data-ui-lang]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.uiLang===uiLang)));
@@ -339,4 +339,4 @@ applyLanguage();start();
 </script><script>
 const offlineMessage=key=>{const el=document.getElementById('offlineStatus');el.dataset.status=key;el.textContent=t(key);};
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>offlineMessage('offlineReady')).catch(()=>offlineMessage('offlineOnline'));});}else{offlineMessage('offlineOnline');}
-</script></html>
+</script><script src="meting.js" defer></script></html>
