@@ -2,8 +2,8 @@
   "id": "/mandarijn/",
   "name": "Mandarijn oefenen",
   "short_name": "Mandarijn",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/mandarijn/",
+  "scope": "/mandarijn/",
   "display": "standalone",
   "background_color": "#f6f2e7",
   "theme_color": "#21483c",
@@ -11,13 +11,19 @@
   "description": "Oefen Mandarijn en Nederlands met 6.331 kaarten. elf woordenlijsten. pinyin. woorduitleg en uitspraak.",
   "icons": [
     {
-      "src": "assets/icon-192.png",
+      "src": "/mandarijn/assets/apple-touch-icon.png?v=3e278518",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/mandarijn/assets/icon-192.png?v=3e278518",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/icon-512.png",
+      "src": "/mandarijn/assets/icon-512.png?v=3e278518",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
