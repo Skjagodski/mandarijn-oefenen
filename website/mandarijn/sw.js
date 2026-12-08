@@ -1,4 +1,4 @@
-const CACHE='mandarijn-kostverlorenvaart-824be5e8841a';
+const CACHE='mandarijn-kostverlorenvaart-c0cbd32348ae';
 const ASSETS=['./meting.js','./','./index.html','./manifest.webmanifest','./informatie/','./informatie/hsk-woorden.json','./assets/apple-touch-icon.png','./assets/favicon-32.png','./assets/icon-192.png','./assets/icon-512.png'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mandarijn-kostverlorenvaart-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
