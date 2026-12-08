@@ -131,6 +131,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem('mandarijn-theme
 .speech-choice{display:inline-flex;align-items:center;gap:.55rem;font:500 .85rem/1.35 system-ui,sans-serif}.speech-speed{gap:.4rem;font:500 .8rem/1.4 system-ui,sans-serif;min-width:9rem}.speech-speed select{width:auto;min-width:9rem}
 
 .usage-group{margin:1rem 0 1.5rem}.usage-group h3{font-weight:400;font-size:1.35rem;margin:0 0 .65rem}.usage-group p{font-size:1rem;line-height:1.7;margin:.65rem 0}.usage-example span{display:block}.usage-example .part-pinyin{font-style:normal}.usage-group+.usage-group{padding-top:1rem;border-top:1px solid currentColor}
+.usage-example .example-chinese{display:flex;align-items:flex-start;gap:.55rem}.example-chinese>span{flex:1;min-width:0}.usage-example .example-listen,[data-design="new"] .usage-example .example-listen{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:50%;margin:0}.example-listen svg{display:block}
 </style>
 <div class="design-toolbar"><div class="ui-languages" role="group" aria-label="Taal / 语言"><button type="button" data-ui-lang="nl" lang="nl" aria-pressed="true">Nederlands</button><button type="button" data-ui-lang="zh" lang="zh-Hans" aria-pressed="false">中文</button></div><div class="design-choice" role="group" aria-label="Dag- en nachtweergave" data-i18n-aria="theme"><span class="design-day-label" data-i18n="day">Dag</span><label class="design-switch"><input id="designToggle" type="checkbox" role="switch" aria-label="Nachtmodus" data-i18n-aria="nightMode"><span class="design-track" aria-hidden="true"><span class="design-thumb"></span></span></label><span class="design-night-label" data-i18n="night">Nacht</span></div></div>
 <main><small data-i18n="eyebrow">JOUW PERSOONLIJKE WOORDENTRAINER</small><h1 data-i18n="title">Mandarijn oefenen</h1><p data-i18n="intro">Zeg het antwoord hardop, draai de kaart om en beoordeel jezelf.</p>
@@ -265,14 +266,7 @@ function renderExplanation(){
  const ownExamples=own?.examples??[];
  $('cardExamples').replaceChildren();$('cardExampleSection').hidden=ownExamples.length===0;
  $('cardExampleHeading').textContent=uiLang==='zh'?'例句':'Voorbeeldzin';
- for(const example of ownExamples){
-  const line=document.createElement('p');line.className='usage-example';
-  for(const [field,lang] of [['zh','zh-Hans'],['py','zh-Latn'],['nl','nl']]){
-   const span=document.createElement('span');span.lang=lang;span.textContent=example[field];
-   if(field==='py')span.className='part-pinyin';line.append(span);
-  }
-  $('cardExamples').append(line);
- }
+ for(const example of ownExamples)$('cardExamples').append(renderExample(example));
  const hasInfo=!!explanation||groups.length>0||ownExamples.length>0;
  $('wordParts').replaceChildren();$('wordNote').textContent='';$('wordNote').hidden=true;
  $('usageNotes').replaceChildren();$('usageSection').hidden=groups.length===0;
@@ -293,17 +287,30 @@ function renderExplanation(){
   const title=document.createElement('h3');title.lang='zh-Hans';title.textContent=group.terms.join(' / ');
   const summary=document.createElement('p');summary.lang=uiLang==='zh'?'zh-Hans':'nl';summary.textContent=group[uiLang];
   box.append(title,summary);
-  for(const example of group.examples){
-   const line=document.createElement('p');line.className='usage-example';
-   const zh=document.createElement('span');zh.lang='zh-Hans';zh.textContent=example.zh;
-   const py=document.createElement('span');py.className='part-pinyin';py.textContent=example.py;
-   const nl=document.createElement('span');nl.lang='nl';nl.textContent=example.nl;
-   line.append(zh,py,nl);box.append(line);
-  }
+  for(const example of group.examples)box.append(renderExample(example));
   $('usageNotes').append(box);
  }
 }
+// Shared by dedicated card examples and usage-note examples.
+function renderExample(example){
+ const card=current;
+ const line=document.createElement('p');line.className='usage-example';
+ const row=document.createElement('span');row.className='example-chinese';
+ const zh=document.createElement('span');zh.lang='zh-Hans';zh.textContent=example.zh;
+ const button=document.createElement('button');button.type='button';button.className='speech-button example-listen';
+ const label=uiLang==='zh'?'朗读例句：':'Luister naar de voorbeeldzin: ';
+ button.setAttribute('aria-label',label+example.zh);button.title=label+example.zh;
+ button.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 8a6 6 0 0 1 0 8"/></svg>';
+ button.onclick=()=>{if(current===card&&open)speak(false,example.zh);};
+ row.append(zh,button);line.append(row);
+ for(const [field,lang] of [['py','zh-Latn'],['nl','nl']]){
+  const span=document.createElement('span');span.lang=lang;span.textContent=example[field];
+  if(field==='py')span.className='part-pinyin';line.append(span);
+ }
+ return line;
+}
 function next(){
+ if(window.speechSynthesis)window.speechSynthesis.cancel();
  current=queue.shift();open=false;
  $('answer').hidden=true;$('grade').hidden=true;$('listen').hidden=true;
  $('chinese').hidden=!current||roundWay==='nl';
@@ -338,8 +345,8 @@ $('speed').onchange=()=>{
 $('listen').onclick=()=>speak(true);
 $('chinese').onclick=()=>speak(false);
 let activeSpeech;
-function speak(dutch){
- if(!current||(dutch&&!open)||(!dutch&&roundWay==='nl'&&!open))return;
+function speak(dutch,exampleText){
+ if(!current||(exampleText!==undefined&&!open)||(dutch&&!open)||(!dutch&&roundWay==='nl'&&!open))return;
  const card=current;
  const s=window.speechSynthesis;
  if(!s||typeof SpeechSynthesisUtterance==='undefined'){messageKey='noSpeech';renderStatus();return;}
@@ -348,7 +355,7 @@ function speak(dutch){
  const v=dutch
   ?voices.find(x=>/^nl[-_]NL$/i.test(x.lang))||voices.find(x=>/^nl(?:[-_]|$)/i.test(x.lang))
   :voices.find(x=>/^(zh[-_](CN|TW|SG|Hans|Hant)|cmn)/i.test(x.lang)&&/meijia|美佳/i.test((x.name||'')+' '+(x.voiceURI||'')))||voices.find(x=>/^(zh[-_](CN|Hans)|cmn)/i.test(x.lang))||voices.find(x=>/^zh[-_](TW|SG)/i.test(x.lang));
- const u=new SpeechSynthesisUtterance(dutch?current.nl:current.zh);u.lang=dutch?'nl-NL':(v?.lang||'zh-CN');if(v)u.voice=v;u.rate=dutch?.77:Number($('speed').value);
+ const u=new SpeechSynthesisUtterance(exampleText??(dutch?current.nl:current.zh));u.lang=dutch?'nl-NL':(v?.lang||'zh-CN');if(v)u.voice=v;u.rate=dutch?.77:Number($('speed').value);
  u.onerror=e=>{if(current===card&&activeSpeech===u&&!['canceled','interrupted'].includes(e.error)){messageKey=dutch?'speechErrorNl':'speechErrorZh';renderStatus();}};
  activeSpeech=u;
  if(s.speaking||s.pending)s.cancel();
